@@ -3,6 +3,14 @@
     "guid": "8f2c7a4e-3b1d-4c6e-9a5f-2d0e1b7c4a93",
     "versions": [
       {
+        "version": "1.0.1.0",
+        "changelog": "Oprava: plugin rozbíjel stránku detailu a ovládání přehrávače ve webovém klientu.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/MLVY2589/jellyfin-plugin-csfd/releases/download/v1.0.1/csfd_1.0.1.0.zip",
+        "checksum": "ce0e7ba9d715284f3120b7c230a05955",
+        "timestamp": "2026-12-19T21:30:28Z"
+      },
+      {
         "version": "1.0.0.0",
         "changelog": "První verze: odkaz na ČSFD, ČSFD ID, hodnocení 0–100 % a odznak ve webu.",
         "targetAbi": "12.0.0.0",
