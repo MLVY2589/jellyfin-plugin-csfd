@@ -1,0 +1,105 @@
+name: Release
+
+# Vydání: git tag -a v1.0.1 -m "Co je nového" && git push origin v1.0.1
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+env:
+  PLUGIN_GUID: 8f2c7a4e-3b1d-4c6e-9a5f-2d0e1b7c4a93
+  PLUGIN_NAME: ČSFD
+  TARGET_ABI: 12.0.0.0
+  DESCRIPTION: Odkazy na ČSFD a hodnocení ČSFD (0–100 %) u filmů a seriálů.
+  OVERVIEW: Podpora ČSFD pro Jellyfin – odkaz, ČSFD ID a hodnocení 0–100 %.
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Verze z tagu
+        id: ver
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          SEMVER="${TAG#v}"
+          VERSION="${SEMVER}.0"
+          git fetch --tags --force
+          CHANGELOG="$(git tag -l --format='%(contents)' "$TAG")"
+          {
+            echo "tag=$TAG"
+            echo "semver=$SEMVER"
+            echo "version=$VERSION"
+            echo "changelog<<EOF"
+            echo "$CHANGELOG"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Sestavení
+        run: >
+          dotnet build Jellyfin.Plugin.Csfd/Jellyfin.Plugin.Csfd.csproj -c Release
+          -p:Version=${{ steps.ver.outputs.semver }}
+          -p:AssemblyVersion=${{ steps.ver.outputs.version }}
+          -p:FileVersion=${{ steps.ver.outputs.version }}
+
+      - name: Balíček
+        id: pkg
+        env:
+          CHANGELOG: ${{ steps.ver.outputs.changelog }}
+        run: |
+          VERSION="${{ steps.ver.outputs.version }}"
+          ZIP="csfd_${VERSION}.zip"
+          mkdir -p pkg
+          cp Jellyfin.Plugin.Csfd/bin/Release/net10.0/Jellyfin.Plugin.Csfd.dll pkg/
+          python3 - <<PY
+          import json, os
+          json.dump({
+              "guid": os.environ["PLUGIN_GUID"], "name": os.environ["PLUGIN_NAME"],
+              "description": os.environ["DESCRIPTION"], "overview": os.environ["OVERVIEW"],
+              "owner": "${{ github.repository_owner }}", "category": "Metadata",
+              "version": "$VERSION", "targetAbi": os.environ["TARGET_ABI"],
+              "changelog": os.environ.get("CHANGELOG", ""), "timestamp": "",
+              "status": "Active", "autoUpdate": True,
+              "assemblies": ["Jellyfin.Plugin.Csfd.dll"],
+          }, open("pkg/meta.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+          PY
+          (cd pkg && zip -q "../$ZIP" Jellyfin.Plugin.Csfd.dll meta.json)
+          echo "zip=$ZIP" >> "$GITHUB_OUTPUT"
+          echo "md5=$(md5sum "$ZIP" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANGELOG: ${{ steps.ver.outputs.changelog }}
+        run: |
+          gh release create "${{ steps.ver.outputs.tag }}" "${{ steps.pkg.outputs.zip }}" \
+            --title "ČSFD ${{ steps.ver.outputs.semver }}" --notes "${CHANGELOG:-Vydání ${{ steps.ver.outputs.tag }}}"
+
+      - name: Aktualizace manifest.json
+        env:
+          CHANGELOG: ${{ steps.ver.outputs.changelog }}
+        run: |
+          git checkout "${{ github.event.repository.default_branch }}"
+          git pull --ff-only
+          python3 scripts/update_manifest.py \
+            --manifest manifest.json \
+            --guid "$PLUGIN_GUID" --name "$PLUGIN_NAME" --owner "${{ github.repository_owner }}" \
+            --description "$DESCRIPTION" --overview "$OVERVIEW" \
+            --version "${{ steps.ver.outputs.version }}" --target-abi "$TARGET_ABI" \
+            --url "https://github.com/${{ github.repository }}/releases/download/${{ steps.ver.outputs.tag }}/${{ steps.pkg.outputs.zip }}" \
+            --checksum "${{ steps.pkg.outputs.md5 }}" \
+            --changelog "$CHANGELOG"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifest.json
+          git commit -m "manifest: ${{ steps.ver.outputs.tag }}"
+          git push

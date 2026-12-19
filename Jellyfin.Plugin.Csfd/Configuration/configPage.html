@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <title>ČSFD</title>
+</head>
+<body>
+    <div id="CsfdConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox">
+        <div data-role="content">
+            <div class="content-primary">
+                <form id="CsfdConfigForm">
+                    <h2 class="sectionTitle">ČSFD</h2>
+                    <p>Plugin přidává k filmům a seriálům ČSFD ID, odkaz na ČSFD a hodnocení 0–100 %.
+                       Nezapomeňte v nastavení knihovny zapnout <b>ČSFD</b> mezi stahovači metadat
+                       a přesunout ho nahoru, aby jeho hodnocení mělo přednost.</p>
+
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input id="SetCriticRating" type="checkbox" is="emby-checkbox" />
+                            <span>Ukládat hodnocení ČSFD do „kritického hodnocení“</span>
+                        </label>
+                        <div class="fieldDescription checkboxFieldDescription">Hodnocení pak uvidí i aplikace pro TV a mobily (s ikonou Rotten Tomatoes).</div>
+                    </div>
+
+                    <div class="checkboxContainer">
+                        <label class="emby-checkbox-label">
+                            <input id="EnableForSeries" type="checkbox" is="emby-checkbox" />
+                            <span>Zpracovávat i seriály</span>
+                        </label>
+                    </div>
+
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input id="ShowWebBadge" type="checkbox" is="emby-checkbox" />
+                            <span>Zobrazovat odznak ČSFD ve webovém klientu</span>
+                        </label>
+                        <div class="fieldDescription checkboxFieldDescription">Vyžaduje plugin File Transformation. Změna se projeví po restartu serveru.</div>
+                    </div>
+
+                    <div class="checkboxContainer">
+                        <label class="emby-checkbox-label">
+                            <input id="HideDuplicateCriticRating" type="checkbox" is="emby-checkbox" />
+                            <span>Skrýt ikonu rajčete, pokud zobrazuje hodnocení ČSFD</span>
+                        </label>
+                    </div>
+
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input id="LiveLookup" type="checkbox" is="emby-checkbox" />
+                            <span>Dohledat ČSFD při otevření detailu</span>
+                        </label>
+                        <div class="fieldDescription checkboxFieldDescription">Když položka ještě nemá ČSFD ID, odznak ji vyhledá a ID uloží (bez nutnosti obnovit metadata).</div>
+                    </div>
+
+                    <div class="inputContainer">
+                        <input id="CacheHours" type="number" is="emby-input" min="1" max="720" label="Mezipaměť (hodiny)" />
+                        <div class="fieldDescription">Jak dlouho držet stažená data z ČSFD v paměti.</div>
+                    </div>
+
+                    <button is="emby-button" type="submit" class="raised button-submit block emby-button">
+                        <span>Uložit</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+        <script type="text/javascript">
+            (function () {
+                var pluginId = '8f2c7a4e-3b1d-4c6e-9a5f-2d0e1b7c4a93';
+                var bools = ['SetCriticRating', 'EnableForSeries', 'ShowWebBadge', 'HideDuplicateCriticRating', 'LiveLookup'];
+                var page = document.querySelector('#CsfdConfigPage');
+
+                page.addEventListener('pageshow', function () {
+                    Dashboard.showLoadingMsg();
+                    ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                        bools.forEach(function (k) { page.querySelector('#' + k).checked = !!config[k]; });
+                        page.querySelector('#CacheHours').value = config.CacheHours;
+                        Dashboard.hideLoadingMsg();
+                    });
+                });
+
+                page.querySelector('#CsfdConfigForm').addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    Dashboard.showLoadingMsg();
+                    ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                        bools.forEach(function (k) { config[k] = page.querySelector('#' + k).checked; });
+                        config.CacheHours = parseInt(page.querySelector('#CacheHours').value, 10) || 24;
+                        ApiClient.updatePluginConfiguration(pluginId, config).then(Dashboard.processPluginConfigurationUpdateResult);
+                    });
+                    return false;
+                });
+            })();
+        </script>
+    </div>
+</body>
+</html>
