@@ -75,7 +75,8 @@
 
         // Za hvězdičku (komunitní hodnocení), jinak na konec.
         var star = container.querySelector('.starRatingContainer, .mediaInfoCriticRating');
-        if (star && star.nextSibling) container.insertBefore(a, star.nextSibling);
+        if (star && star.parentNode && star.parentNode.parentNode === container) star = star.parentNode;
+        if (star && star.parentNode === container) container.insertBefore(a, star.nextSibling);
         else container.appendChild(a);
     }
 

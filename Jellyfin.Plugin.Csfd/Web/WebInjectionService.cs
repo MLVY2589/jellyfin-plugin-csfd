@@ -40,8 +40,15 @@ public static class TransformationPatches
             return html;
         }
 
+        // Upravujeme jen skutečný HTML dokument. Nikdy nic nepřipisujeme na konec jiného souboru
+        // (např. JS chunku "…-index-html.chunk.js"), to by rozbilo webového klienta.
+        if (html.IndexOf("<html", StringComparison.OrdinalIgnoreCase) < 0)
+        {
+            return html;
+        }
+
         var idx = html.LastIndexOf("</body>", StringComparison.OrdinalIgnoreCase);
-        return idx < 0 ? html + ScriptTag : html.Insert(idx, ScriptTag);
+        return idx < 0 ? html : html.Insert(idx, ScriptTag);
     }
 }
 
@@ -50,6 +57,11 @@ public static class TransformationPatches
 /// </summary>
 public class WebInjectionService : IHostedService
 {
+    /// <summary>
+    /// Vzor souboru pro File Transformation: jen index.html webového klienta.
+    /// </summary>
+    public const string FileNamePattern = @"(^|[/\\])index\.html$";
+
     private static readonly Guid TransformationId = Guid.Parse("c3a1f0d2-6e4b-4a8f-9d27-5b1e0c8f7a64");
     private readonly ILogger<WebInjectionService> _logger;
 
@@ -80,7 +92,8 @@ public class WebInjectionService : IHostedService
             var json = JsonSerializer.Serialize(new Dictionary<string, string?>
             {
                 ["id"] = TransformationId.ToString(),
-                ["fileNamePattern"] = "index.html",
+                // Regulární výraz! "index.html" by chytil i JS chunky jako "controllers-itemDetails-index-html.js".
+                ["fileNamePattern"] = FileNamePattern,
                 ["callbackAssembly"] = typeof(TransformationPatches).Assembly.FullName,
                 ["callbackClass"] = typeof(TransformationPatches).FullName,
                 ["callbackMethod"] = nameof(TransformationPatches.IndexHtml)
