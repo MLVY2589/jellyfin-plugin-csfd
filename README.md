@@ -8,7 +8,7 @@ Podpora [ČSFD](https://www.csfd.cz) pro Jellyfin 12.x.
 - **ČSFD ID** v editoru metadat. Když se plugin netrefí, ID jde opravit ručně. Do pole lze vložit i celou URL z ČSFD.
 - **Hodnocení ČSFD (0–100)** se ukládá do pole „kritické hodnocení“ (CriticRating), takže ho vidí i aplikace pro TV a mobily.
 - **Odznak „ČSFD 90 %“ ve webovém klientu.** Má barvy jako na ČSFD a odkazuje na ČSFD. Když ikona rajčete ukazuje stejné číslo, schová ji.
-- **Identifikace:** v dialogu „Identifikovat“ je ČSFD na výběr jako zdroj.
+- **Ostatní zdroje nechává být.** Názvy, popisy a obrázky se dál stahují z TheMovieDb a OMDb/IMDb, ČSFD běží až po nich.
 
 ## Instalace
 
@@ -17,9 +17,7 @@ Podpora [ČSFD](https://www.csfd.cz) pro Jellyfin 12.x.
    - URL: `https://raw.githubusercontent.com/MLVY2589/jellyfin-plugin-csfd/main/manifest.json`
 2. **Kvůli odznaku ve webu** přidejte i repozitář `https://www.iamparadox.dev/jellyfin/plugins/manifest.json`.
 3. V *Katalogu* nainstalujte **ČSFD** a **File Transformation** a restartujte server.
-4. **Nastavení knihovny** (Filmy, případně Seriály) → *Stahovače metadat*: zaškrtněte **ČSFD** a přesuňte ho **úplně nahoru**.
-   ČSFD vyplňuje jen ID a hodnocení, takže názvy ani popisy z TMDb nepřebije. Hodnocení ale dostane přednost před Rotten Tomatoes z OMDb.
-5. Aktualizujte metadata knihovny („Obnovit metadata → Hledat chybějící metadata“).
+4. Aktualizujte metadata knihovny („Obnovit metadata → Hledat chybějící metadata“). V nastavení knihovny není potřeba nic zapínat.
    Odznak ve webu dohledá ČSFD i bez obnovení, rovnou při otevření detailu (lze vypnout v nastavení pluginu).
 
 ## Jak to funguje

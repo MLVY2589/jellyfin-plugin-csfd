@@ -80,6 +80,28 @@
         else container.appendChild(a);
     }
 
+    // Odkaz vedle IMDb a TMDB. Server ho posílá sám, jakmile má položka ČSFD ID; při prvním
+    // otevření se ale ID teprve dohledává, proto ho tady doplníme.
+    function renderLink(dto) {
+        var url = dto && (dto.Url || dto.url);
+        if (!url) return;
+        Array.prototype.filter.call(document.querySelectorAll('.itemExternalLinks'), function (box) {
+            var page = box.closest('.page');
+            return !page || !page.classList.contains('hide');
+        }).forEach(function (box) {
+            if (box.querySelector('a[href*="csfd.cz/"]')) return;
+            if (box.querySelector('a')) box.appendChild(document.createTextNode(', '));
+            var a = document.createElement('a');
+            a.className = 'button-link emby-button';
+            a.href = url;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.textContent = 'ČSFD';
+            box.appendChild(a);
+            box.classList.remove('hide');
+        });
+    }
+
     function update() {
         scheduled = false;
         var itemId = currentItemId();
@@ -91,7 +113,9 @@
             if (c.getAttribute('data-csfd-item') === itemId && c.querySelector('.csfdRating')) return;
             c.setAttribute('data-csfd-item', itemId);
             load(itemId).then(function (dto) {
-                if (currentItemId() === itemId) render(c, dto);
+                if (currentItemId() !== itemId) return;
+                render(c, dto);
+                renderLink(dto);
             });
         });
     }

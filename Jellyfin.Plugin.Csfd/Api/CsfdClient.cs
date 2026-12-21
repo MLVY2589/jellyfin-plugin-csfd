@@ -88,7 +88,7 @@ public sealed partial class CsfdClient : IDisposable
 
         var html = await GetStringAsync($"{BaseUrl}/hledat/?q={Uri.EscapeDataString(query.Trim())}", cancellationToken).ConfigureAwait(false);
         var results = html is null ? Array.Empty<CsfdSearchResult>() : ParseSearch(html, series);
-        SetCached(cacheKey, results);
+        SetCached(cacheKey, results, html is null);
         return results;
     }
 
@@ -114,7 +114,7 @@ public sealed partial class CsfdClient : IDisposable
 
         var html = await GetStringAsync(Plugin.GetCsfdUrl(csfdId), cancellationToken).ConfigureAwait(false);
         var film = html is null ? null : ParseFilm(csfdId, html);
-        SetCached(cacheKey, film);
+        SetCached(cacheKey, film, film is null);
         return film;
     }
 
@@ -417,7 +417,8 @@ public sealed partial class CsfdClient : IDisposable
 
             return html;
         }
-        catch (HttpRequestException ex)
+        catch (Exception ex) when (ex is HttpRequestException
+            || (ex is OperationCanceledException && !cancellationToken.IsCancellationRequested)) // časový limit
         {
             _logger.LogWarning(ex, "Požadavek na ČSFD selhal: {Url}", url);
             return null;
@@ -440,7 +441,9 @@ public sealed partial class CsfdClient : IDisposable
         return false;
     }
 
-    private void SetCached(string key, object? value) => _cache[key] = (DateTime.UtcNow + CacheTtl, value);
+    // Neúspěch (výpadek, ochranná stránka) si pamatujeme jen krátce, ať se hodnocení brzy zkusí znovu.
+    private void SetCached(string key, object? value, bool failed)
+        => _cache[key] = (DateTime.UtcNow + (failed ? TimeSpan.FromMinutes(5) : CacheTtl), value);
 
     [GeneratedRegex(@"(?:^|/film/|^\s*)(?<id>\d+)(?:-[^/]*)?(?:/|$)")]
     private static partial Regex IdRegex();

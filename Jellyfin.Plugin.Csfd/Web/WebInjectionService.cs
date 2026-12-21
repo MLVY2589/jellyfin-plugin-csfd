@@ -42,7 +42,9 @@ public static class TransformationPatches
 
         // Upravujeme jen skutečný HTML dokument. Nikdy nic nepřipisujeme na konec jiného souboru
         // (např. JS chunku "…-index-html.chunk.js"), to by rozbilo webového klienta.
-        if (html.IndexOf("<html", StringComparison.OrdinalIgnoreCase) < 0)
+        var start = html.AsSpan().TrimStart('\uFEFF').TrimStart();
+        if (!start.StartsWith("<!doctype html", StringComparison.OrdinalIgnoreCase)
+            && !start.StartsWith("<html", StringComparison.OrdinalIgnoreCase))
         {
             return html;
         }
@@ -58,9 +60,13 @@ public static class TransformationPatches
 public class WebInjectionService : IHostedService
 {
     /// <summary>
-    /// Vzor souboru pro File Transformation: jen index.html webového klienta.
+    /// Klíč souboru pro File Transformation. Musí být přesně "index.html" jako u ostatních pluginů:
+    /// File Transformation spustí na soubor jen jednu skupinu úprav a přesná shoda má přednost,
+    /// takže s vlastním regulárním výrazem by se náš callback nikdy nezavolal.
+    /// Klíč se zároveň vyhodnocuje jako regulární výraz a chytí i JS chunky "…-index-html.….chunk.js",
+    /// ty musí odfiltrovat <see cref="TransformationPatches.IndexHtml"/>.
     /// </summary>
-    public const string FileNamePattern = @"(^|[/\\])index\.html$";
+    public const string FileNamePattern = "index.html";
 
     private static readonly Guid TransformationId = Guid.Parse("c3a1f0d2-6e4b-4a8f-9d27-5b1e0c8f7a64");
     private readonly ILogger<WebInjectionService> _logger;
@@ -92,7 +98,6 @@ public class WebInjectionService : IHostedService
             var json = JsonSerializer.Serialize(new Dictionary<string, string?>
             {
                 ["id"] = TransformationId.ToString(),
-                // Regulární výraz! "index.html" by chytil i JS chunky jako "controllers-itemDetails-index-html.js".
                 ["fileNamePattern"] = FileNamePattern,
                 ["callbackAssembly"] = typeof(TransformationPatches).Assembly.FullName,
                 ["callbackClass"] = typeof(TransformationPatches).FullName,
