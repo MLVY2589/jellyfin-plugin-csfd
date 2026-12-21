@@ -30,6 +30,12 @@ public class PluginConfiguration : BasePluginConfiguration
     public bool HideDuplicateCriticRating { get; set; } = true;
 
     /// <summary>
+    /// Gets or sets a value indicating whether the Media Bar plugin shows the ČSFD rating
+    /// instead of Rotten Tomatoes.
+    /// </summary>
+    public bool ReplaceMediaBarRating { get; set; } = true;
+
+    /// <summary>
     /// Gets or sets a value indicating whether the web badge may look an item up on ČSFD live
     /// when it has no ČSFD ID yet (the found ID is saved to the item).
     /// </summary>

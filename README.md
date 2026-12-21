@@ -8,6 +8,7 @@ Podpora [ČSFD](https://www.csfd.cz) pro Jellyfin 12.x.
 - **ČSFD ID** v editoru metadat. Když se plugin netrefí, ID jde opravit ručně. Do pole lze vložit i celou URL z ČSFD.
 - **Hodnocení ČSFD (0–100)** se ukládá do pole „kritické hodnocení“ (CriticRating), takže ho vidí i aplikace pro TV a mobily.
 - **Odznak „ČSFD 90 %“ ve webovém klientu.** Má barvy jako na ČSFD a odkazuje na ČSFD. Když ikona rajčete ukazuje stejné číslo, schová ji.
+- **Media Bar:** pokud používáte plugin Media Bar, ukáže na snímcích ČSFD místo Rotten Tomatoes (lze vypnout).
 - **Ostatní zdroje nechává být.** Názvy, popisy a obrázky se dál stahují z TheMovieDb a OMDb/IMDb, ČSFD běží až po nich.
 
 ## Instalace

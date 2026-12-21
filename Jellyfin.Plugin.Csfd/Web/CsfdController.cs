@@ -21,7 +21,8 @@ namespace Jellyfin.Plugin.Csfd.Web;
 /// <param name="Rating">Rating 0–100 or null.</param>
 /// <param name="RatingCount">Number of ratings.</param>
 /// <param name="HideCriticRating">Whether the client should hide the critic rating (it duplicates ČSFD).</param>
-public sealed record CsfdRatingDto(string CsfdId, string Url, int? Rating, int? RatingCount, bool HideCriticRating);
+/// <param name="ReplaceMediaBarRating">Whether the Media Bar plugin should show ČSFD instead of the critic rating.</param>
+public sealed record CsfdRatingDto(string CsfdId, string Url, int? Rating, int? RatingCount, bool HideCriticRating, bool ReplaceMediaBarRating);
 
 /// <summary>
 /// API pluginu ČSFD.
@@ -120,7 +121,7 @@ public class CsfdController : ControllerBase
         var hide = config.HideDuplicateCriticRating && rating.HasValue && item.CriticRating.HasValue
                    && Math.Abs(item.CriticRating.Value - rating.Value) < 0.5f;
 
-        return new CsfdRatingDto(id, Plugin.GetCsfdUrl(id), rating, film?.RatingCount, hide);
+        return new CsfdRatingDto(id, Plugin.GetCsfdUrl(id), rating, film?.RatingCount, hide, config.ReplaceMediaBarRating);
     }
 
     private BaseItem? GetItemForCurrentUser(Guid itemId)

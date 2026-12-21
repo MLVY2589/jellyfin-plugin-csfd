@@ -46,6 +46,14 @@
 
                     <div class="checkboxContainer checkboxContainer-withDescription">
                         <label class="emby-checkbox-label">
+                            <input id="ReplaceMediaBarRating" type="checkbox" is="emby-checkbox" />
+                            <span>V pluginu Media Bar zobrazit ČSFD místo Rotten Tomatoes</span>
+                        </label>
+                        <div class="fieldDescription checkboxFieldDescription">Vyžaduje zapnutý odznak ČSFD ve webu. Když film na ČSFD hodnocení nemá, zůstane původní.</div>
+                    </div>
+
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
                             <input id="LiveLookup" type="checkbox" is="emby-checkbox" />
                             <span>Dohledat ČSFD při otevření detailu</span>
                         </label>
@@ -66,7 +74,7 @@
         <script type="text/javascript">
             (function () {
                 var pluginId = '8f2c7a4e-3b1d-4c6e-9a5f-2d0e1b7c4a93';
-                var bools = ['SetCriticRating', 'EnableForSeries', 'ShowWebBadge', 'HideDuplicateCriticRating', 'LiveLookup'];
+                var bools = ['SetCriticRating', 'EnableForSeries', 'ShowWebBadge', 'HideDuplicateCriticRating', 'ReplaceMediaBarRating', 'LiveLookup'];
                 var page = document.querySelector('#CsfdConfigPage');
 
                 page.addEventListener('pageshow', function () {

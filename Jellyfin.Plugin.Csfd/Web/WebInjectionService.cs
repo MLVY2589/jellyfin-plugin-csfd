@@ -23,9 +23,10 @@ public class PatchRequestPayload
 public static class TransformationPatches
 {
     /// <summary>
-    /// Značka, podle které poznáme, že už je skript vložen.
+    /// Vkládaná značka. Verze v adrese zajistí, že po aktualizaci prohlížeč nepoužije starý skript.
     /// </summary>
-    public const string ScriptTag = "<script defer src=\"../Csfd/ClientScript\" data-csfd-plugin></script>";
+    public static readonly string ScriptTag =
+        $"<script defer src=\"../Csfd/ClientScript?v={typeof(TransformationPatches).Assembly.GetName().Version}\" data-csfd-plugin></script>";
 
     /// <summary>
     /// Vloží odkaz na klientský skript do index.html webového klienta.
